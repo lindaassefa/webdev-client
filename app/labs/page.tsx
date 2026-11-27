@@ -25,6 +25,15 @@ export default function Labs() {
       >
         Node server GitHub
       </a>
+      <br />
+      <a
+        href="https://webdev-server-5dpj.onrender.com"
+        id="wd-render"
+        target="_blank"
+        rel="noreferrer"
+      >
+        Node server
+      </a>
 
       <ul>
         <li>
