@@ -1,25 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { FaUserCircle } from "react-icons/fa";
-import * as db from "../../../../database";
 import { emptyUser, type User } from "../../../../account/AccountContext";
-import { useEnrollmentsStore } from "../../../../store/enrollmentsStore";
+import * as client from "../../../../account/client";
 
 export default function PeopleTable() {
   const { cid } = useParams();
   const courseId = String(cid);
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const enroll = useEnrollmentsStore((state) => state.enroll);
-  const [people, setPeople] = useState<User[]>(db.users);
+  const [people, setPeople] = useState<User[]>([]);
   const [draft, setDraft] = useState<User>(emptyUser);
-  const enrolled = people.filter((usr) =>
-    enrollments.some(
-      (enrollment) =>
-        enrollment.user === usr._id && enrollment.course === courseId,
-    ),
-  );
+
+  useEffect(() => {
+    client.findPeopleInCourse(courseId).then(setPeople);
+  }, [courseId]);
 
   return (
     <div id="wd-people-table" className="overflow-x-auto">
@@ -40,10 +35,9 @@ export default function PeopleTable() {
         <button
           type="button"
           className="rounded bg-blue-600 px-3 py-1 text-sm text-white"
-          onClick={() => {
-            const user = { ...draft, _id: crypto.randomUUID() };
+          onClick={async () => {
+            const user = await client.createPersonInCourse(courseId, draft);
             setPeople([...people, user]);
-            enroll(user._id, courseId);
             setDraft(emptyUser);
           }}
         >
@@ -62,7 +56,7 @@ export default function PeopleTable() {
           </tr>
         </thead>
         <tbody>
-          {enrolled.map((user) => (
+          {people.map((user) => (
             <tr key={user._id} className="odd:bg-neutral-50">
               <td className="wd-full-name p-2 text-nowrap">
                 <FaUserCircle className="me-2 inline text-4xl text-neutral-500" />

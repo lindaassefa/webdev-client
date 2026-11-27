@@ -5,9 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { FaAlignJustify } from "react-icons/fa6";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
-import { useCoursesStore } from "../../store/coursesStore";
 import { useAccountContext } from "../../account/AccountContext";
-import { useEnrollmentsStore } from "../../store/enrollmentsStore";
+import { findCourseById, findMyCourses, type Course } from "../../courses/client";
 
 export default function CoursesLayout({
   children,
@@ -16,26 +15,31 @@ export default function CoursesLayout({
 }>) {
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
-  const courses = useCoursesStore((state) => state.courses);
-  const course = courses.find((c) => c._id === courseId);
+  const [course, setCourse] = useState<Course | undefined>();
   const [showCourseNav, setShowCourseNav] = useState(true);
   const { currentUser } = useAccountContext();
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
   const router = useRouter();
-  const enrolled =
-    !currentUser ||
-    enrollments.some(
-      (enrollment) =>
-        enrollment.user === currentUser._id && enrollment.course === courseId,
-    );
+  const [enrolledIds, setEnrolledIds] = useState<string[] | null>(null);
 
   useEffect(() => {
-    if (currentUser && !enrolled) {
-      router.push("/dashboard");
-    }
-  }, [currentUser, enrolled, router]);
+    if (!courseId) return;
+    findCourseById(courseId).then((found) => setCourse(found));
+  }, [courseId]);
 
-  if (currentUser && !enrolled) return null;
+  useEffect(() => {
+    if (!currentUser) return;
+    findMyCourses()
+      .then((list) => {
+        const ids = list.map((item) => item._id);
+        setEnrolledIds(ids);
+        if (!ids.includes(courseId)) router.push("/dashboard");
+      })
+      .catch(() => setEnrolledIds(null));
+  }, [currentUser, courseId, router]);
+
+  const allowed =
+    !currentUser || enrolledIds === null || enrolledIds.includes(courseId);
+  if (!allowed) return null;
 
   return (
     <div id="wd-courses">

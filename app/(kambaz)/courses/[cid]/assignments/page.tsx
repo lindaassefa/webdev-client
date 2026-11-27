@@ -1,20 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import AssignmentItem from "./AssignmentItem";
-import { useAssignmentsStore } from "../../../store/assignmentsStore";
+import {
+  deleteAssignment,
+  findAssignmentsForCourse,
+  type Assignment,
+} from "../../../assignments/client";
 
 export default function Assignments() {
   const { cid } = useParams();
   const courseId = String(cid);
-  const assignments = useAssignmentsStore((state) => state.assignments).filter(
-    (assignment) => assignment.course === courseId,
-  );
-  const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
+  const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [pendingId, setPendingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    findAssignmentsForCourse(courseId).then(setAssignments);
+  }, [courseId]);
 
   return (
     <div id="wd-assignments">
@@ -81,8 +86,9 @@ export default function Assignments() {
               <button
                 type="button"
                 className="rounded bg-red-600 px-3 py-1.5 text-sm text-white"
-                onClick={() => {
-                  deleteAssignment(pendingId);
+                onClick={async () => {
+                  await deleteAssignment(pendingId);
+                  setAssignments(assignments.filter((item) => item._id !== pendingId));
                   setPendingId(null);
                 }}
               >

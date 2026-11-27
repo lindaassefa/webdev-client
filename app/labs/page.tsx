@@ -16,6 +16,15 @@ export default function Labs() {
       >
         My Web Development GitHub Repository
       </a>
+      <br />
+      <a
+        href="https://github.com/lindaassefa/webdev-server"
+        id="wd-server-github"
+        target="_blank"
+        rel="noreferrer"
+      >
+        Node server GitHub
+      </a>
 
       <ul>
         <li>

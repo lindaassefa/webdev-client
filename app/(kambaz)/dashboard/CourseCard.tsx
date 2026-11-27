@@ -2,29 +2,23 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useCoursesStore, type Course } from "../store/coursesStore";
 import { useAccountContext } from "../account/AccountContext";
-import { useEnrollmentsStore } from "../store/enrollmentsStore";
+import type { Course } from "../courses/client";
 
 export default function CourseCard({
   course,
+  enrolled,
   onEdit,
+  onDelete,
+  onToggleEnroll,
 }: {
   course: Course;
+  enrolled: boolean;
   onEdit: () => void;
+  onDelete: () => void;
+  onToggleEnroll: () => void;
 }) {
-  const deleteCourse = useCoursesStore((state) => state.deleteCourse);
   const { currentUser } = useAccountContext();
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const enroll = useEnrollmentsStore((state) => state.enroll);
-  const unenroll = useEnrollmentsStore((state) => state.unenroll);
-  const enrolled = currentUser
-    ? enrollments.some(
-        (enrollment) =>
-          enrollment.user === currentUser._id &&
-          enrollment.course === course._id,
-      )
-    : false;
 
   return (
     <div className="wd-dashboard-course w-[300px] max-w-full overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
@@ -69,7 +63,7 @@ export default function CourseCard({
             className="ms-2 inline-flex items-center justify-center rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
             onClick={(event) => {
               event.preventDefault();
-              deleteCourse(course._id);
+              onDelete();
             }}
           >
             Delete
@@ -84,8 +78,7 @@ export default function CourseCard({
               }
               onClick={(event) => {
                 event.preventDefault();
-                if (enrolled) unenroll(currentUser._id, course._id);
-                else enroll(currentUser._id, course._id);
+                onToggleEnroll();
               }}
             >
               {enrolled ? "Unenroll" : "Enroll"}

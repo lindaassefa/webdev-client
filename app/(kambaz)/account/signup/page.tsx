@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAccountContext } from "../AccountContext";
+import * as client from "../client";
 
 export default function Signup() {
   const [username, setUsername] = useState("");
@@ -12,22 +13,26 @@ export default function Signup() {
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
 
-  const signup = () => {
+  const signup = async () => {
     if (!username || !password || password !== verify) return;
-    setCurrentUser({
-      _id: crypto.randomUUID(),
-      username,
-      password,
-      firstName: "",
-      lastName: "",
-      email: "",
-      role: "STUDENT",
-      loginId: "",
-      section: "",
-      lastActivity: "",
-      totalActivity: "",
-    });
-    router.push("/account/profile");
+    try {
+      const current = await client.signup({
+        username,
+        password,
+        firstName: "",
+        lastName: "",
+        email: "",
+        role: "STUDENT",
+        loginId: "",
+        section: "",
+        lastActivity: "",
+        totalActivity: "",
+      });
+      setCurrentUser(current);
+      router.push("/account/profile");
+    } catch {
+      return;
+    }
   };
 
   return (
