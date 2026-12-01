@@ -90,6 +90,12 @@ export const unenrollFromCourse = async (userId: string, courseId: string) => {
   return data;
 };
 
+// on your own
+export const findUsersForCourse = async (courseId: string) => {
+  const response = await axios.get(`${COURSES_API}/${courseId}/users`);
+  return response.data;
+};
+
 export const findModulesForCourse = async (courseId: string) => {
   const response = await axios.get(`${COURSES_API}/${courseId}/modules`);
   return response.data as CourseModule[];
