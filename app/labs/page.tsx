@@ -27,7 +27,7 @@ export default function Labs() {
       </a>
       <br />
       <a
-        href="https://webdev-server-5dpj.onrender.com"
+        href="https://webdev-server-a6-h1t2.onrender.com"
         id="wd-render"
         target="_blank"
         rel="noreferrer"
